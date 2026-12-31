@@ -1,5 +1,5 @@
 # Homebrew Tap Cask for VOQ (v33r1e/homebrew-tap -> Casks/voq.rb)
-# Install: brew install --cask --no-quarantine v33r1e/tap/voq
+# Install: brew install --cask v33r1e/tap/voq
 cask "voq" do
   arch arm: "arm64"
 
@@ -16,15 +16,18 @@ cask "voq" do
     strategy :github_latest
   end
 
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   binary "voq_darwin_#{arch}", target: "voq"
 
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{staged_path}/voq_darwin_#{arch}"],
-                   sudo: false
-  end
+  caveats <<~EOS
+    Launch GUI:  voq --gui
+    Launch TUI:  voq
+
+    VOQ is an independent open-source build without Apple notarization.
+    If macOS Gatekeeper blocks the first launch, run:
+      xattr -d com.apple.quarantine "$(readlink -f "$(which voq)")"
+  EOS
 
   zap trash: [
     "~/.voq",
